@@ -1,4 +1,4 @@
-import { Bot, Search, Brain, FileText, CheckCircle2, Loader2, Zap } from "lucide-react";
+import { Bot, Search, Brain, FileText, CheckCircle2, Loader2, Zap, Shuffle, GitMerge, Tag } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 export type AgentStatus = "pending" | "active" | "completed";
@@ -9,7 +9,7 @@ export interface TraceStep {
   action: string;
   status: AgentStatus;
   duration?: string;
-  icon: "supervisor" | "discovery" | "analysis" | "synthesis" | "validation";
+  icon: "supervisor" | "discovery" | "analysis" | "synthesis" | "validation" | "expansion";
 }
 
 interface AgentTraceLogProps {
@@ -22,6 +22,24 @@ const iconMap = {
   analysis: Brain,
   synthesis: FileText,
   validation: CheckCircle2,
+  expansion: Shuffle,
+};
+
+/** Detect special Query Expansion log entries and extract their payload */
+const parseTraceAction = (action: string): { type: "subquery"; index: number; text: string } | { type: "dedup"; raw: number; unique: number } | { type: "rerank"; count: number } | null => {
+  // Sub-query chip
+  const sqMatch = action.match(/Sub-query (\d+) → "(.+)"/);
+  if (sqMatch) return { type: "subquery", index: parseInt(sqMatch[1], 10), text: sqMatch[2] };
+
+  // Dedup stats
+  const dedupMatch = action.match(/Merged (\d+) raw results → (\d+) unique papers/);
+  if (dedupMatch) return { type: "dedup", raw: parseInt(dedupMatch[1], 10), unique: parseInt(dedupMatch[2], 10) };
+
+  // Re-rank count
+  const rerankMatch = action.match(/top (\d+) papers after smart re-ranking/);
+  if (rerankMatch) return { type: "rerank", count: parseInt(rerankMatch[1], 10) };
+
+  return null;
 };
 
 const AgentTraceLog = ({ steps }: AgentTraceLogProps) => {
@@ -71,6 +89,7 @@ const AgentTraceLog = ({ steps }: AgentTraceLogProps) => {
           const isActive = step.status === "active";
           const isCompleted = step.status === "completed";
           const isPending = step.status === "pending";
+          const parsed = parseTraceAction(step.action);
 
           return (
             <div
@@ -92,13 +111,17 @@ const AgentTraceLog = ({ steps }: AgentTraceLogProps) => {
                 isActive
                   ? "bg-primary/20 border border-primary/50 shadow-[0_0_16px_hsl(var(--cyan)/0.4)]"
                   : isCompleted
-                  ? "bg-primary/10 border border-primary/30"
+                  ? step.icon === "expansion"
+                    ? "bg-violet-500/10 border border-violet-500/30"
+                    : "bg-primary/10 border border-primary/30"
                   : "bg-secondary/50 border border-border"
               }`}>
                 {isActive ? (
                   <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
                 ) : isCompleted ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+                  step.icon === "expansion"
+                    ? <Shuffle className="h-3.5 w-3.5 text-violet-400" />
+                    : <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
                 ) : (
                   <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                 )}
@@ -127,11 +150,48 @@ const AgentTraceLog = ({ steps }: AgentTraceLogProps) => {
                     <span className="text-[10px] font-mono text-muted-foreground ml-auto">{step.duration}</span>
                   )}
                 </div>
-                <p className={`text-xs mt-0.5 transition-colors duration-300 ${
-                  isActive ? "text-primary/70" : "text-muted-foreground"
-                }`}>
-                  {step.action}
-                </p>
+
+                {/* Smart rendering for Query Expansion special entries */}
+                {parsed?.type === "subquery" ? (
+                  <div className="flex items-center gap-1.5 mt-1.5">
+                    <Tag className="h-3 w-3 text-violet-400 shrink-0" />
+                    <span className="text-[10px] font-mono text-violet-300/80">Sub-query {parsed.index}</span>
+                    <span
+                      className="inline-block px-2 py-0.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-[10px] font-mono text-violet-300 truncate max-w-[200px]"
+                      title={parsed.text}
+                    >
+                      {parsed.text}
+                    </span>
+                  </div>
+                ) : parsed?.type === "dedup" ? (
+                  <div className="flex items-center gap-1.5 mt-1.5">
+                    <GitMerge className="h-3 w-3 text-amber-400 shrink-0" />
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      <span className="text-amber-300">{parsed.raw}</span> raw
+                      {" → "}
+                      <span className="text-green-400 font-semibold">{parsed.unique}</span> unique
+                    </span>
+                    <span className="ml-auto px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[9px] font-mono text-amber-400">
+                      deduped
+                    </span>
+                  </div>
+                ) : parsed?.type === "rerank" ? (
+                  <div className="flex items-center gap-1.5 mt-1.5">
+                    <Search className="h-3 w-3 text-green-400 shrink-0" />
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      Top <span className="text-green-400 font-semibold">{parsed.count}</span> papers by citation rank
+                    </span>
+                    <span className="ml-auto px-1.5 py-0.5 rounded bg-green-500/10 border border-green-500/20 text-[9px] font-mono text-green-400">
+                      re-ranked
+                    </span>
+                  </div>
+                ) : (
+                  <p className={`text-xs mt-0.5 transition-colors duration-300 ${
+                    isActive ? "text-primary/70" : "text-muted-foreground"
+                  }`}>
+                    {step.action}
+                  </p>
+                )}
 
                 {/* Active step loading bar */}
                 {isActive && (

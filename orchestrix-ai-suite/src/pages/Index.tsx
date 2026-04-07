@@ -9,6 +9,9 @@ import DivergingAlert from "@/components/orchestrix/DivergingAlert";
 import PublicationChart from "@/components/orchestrix/PublicationChart";
 import AgentTraceLog from "@/components/orchestrix/AgentTraceLog";
 import type { TraceStep, AgentStatus } from "@/components/orchestrix/AgentTraceLog";
+import RoadmapPanel from "@/components/orchestrix/RoadmapPanel";
+import type { Roadmap } from "@/components/orchestrix/RoadmapPanel";
+import ExportButton from "@/components/orchestrix/ExportButton";
 
 const BACKEND_URL = typeof window !== "undefined" && window.location.hostname === "localhost" 
   ? "http://localhost:8000" 
@@ -16,10 +19,12 @@ const BACKEND_URL = typeof window !== "undefined" && window.location.hostname ==
 
 const initialTraceSteps: TraceStep[] = [
   { id: "1", agent: "Supervisor", action: "Routing query to specialized agents...", status: "pending", icon: "supervisor" },
-  { id: "2", agent: "Discovery Agent", action: "Fetching papers from Semantic Scholar, arXiv, PubMed...", status: "pending", icon: "discovery" },
-  { id: "3", agent: "Analysis Agent", action: "Extracting trends, methods, and citation networks...", status: "pending", icon: "analysis" },
-  { id: "4", agent: "Citation Agent", action: "Formatting APA citations...", status: "pending", icon: "validation" },
-  { id: "5", agent: "Synthesis Agent", action: "Generating structured research report...", status: "pending", icon: "synthesis" },
+  { id: "2", agent: "Query Expansion", action: "Generating semantically related sub-queries via Grok...", status: "pending", icon: "expansion" },
+  { id: "3", agent: "Discovery Agent", action: "Searching arXiv DB across all query variants...", status: "pending", icon: "discovery" },
+  { id: "4", agent: "Analysis Agent", action: "Extracting trends, methods, and citation networks...", status: "pending", icon: "analysis" },
+  { id: "5", agent: "Roadmap Agent", action: "Building adaptive research roadmap from trend data...", status: "pending", icon: "expansion" },
+  { id: "6", agent: "Citation Agent", action: "Formatting APA citations...", status: "pending", icon: "validation" },
+  { id: "7", agent: "Synthesis Agent", action: "Generating structured research report...", status: "pending", icon: "synthesis" },
 ];
 
 interface ChartDataPoint {
@@ -33,9 +38,11 @@ interface ChartDataPoint {
  * After the pipeline finishes every logged step is "completed".
  */
 const parseExecutionLog = (logs: Array<{ step: string; status: string; timestamp: string }>): TraceStep[] => {
-  const agentKeys = ["Supervisor", "Discovery", "Analysis", "Citation", "Synthesis"] as const;
+  const agentKeys = ["Supervisor", "Query Expansion", "Roadmap", "Discovery", "Analysis", "Citation", "Synthesis"] as const;
   const agentIcons: Record<string, TraceStep["icon"]> = {
     Supervisor: "supervisor",
+    "Query Expansion": "expansion",
+    Roadmap: "expansion",
     Discovery: "discovery",
     Analysis: "analysis",
     Citation: "validation",
@@ -44,13 +51,26 @@ const parseExecutionLog = (logs: Array<{ step: string; status: string; timestamp
 
   // Track which agents appeared in the log
   const seenAgents = new Set<string>();
+  // Also collect all sub-query / dedup / rerank log entries for inline display
+  const expansionDetails: Array<{ step: string; status: string; timestamp: string }> = [];
+
   for (const log of logs) {
     const key = agentKeys.find((k) => log.step.includes(k));
-    if (key) seenAgents.add(key);
+    if (key) {
+      seenAgents.add(key);
+      // Collect detailed expansion trace entries
+      if (
+        log.step.includes("Sub-query") ||
+        log.step.includes("raw results") ||
+        log.step.includes("smart re-ranking")
+      ) {
+        expansionDetails.push(log);
+      }
+    }
   }
 
-  return initialTraceSteps.map((init) => {
-    const agentKey = agentKeys.find((k) => init.agent.includes(k));
+  const baseSteps = initialTraceSteps.map((init) => {
+    const agentKey = agentKeys.find((k) => init.agent.includes(k) || init.agent === k);
     if (agentKey && seenAgents.has(agentKey)) {
       // Find the last log entry for this agent to get its most informative action text
       const agentLogs = logs.filter((l) => l.step.includes(agentKey));
@@ -63,6 +83,27 @@ const parseExecutionLog = (logs: Array<{ step: string; status: string; timestamp
     }
     return init;
   });
+
+  // Inject expansion detail rows (sub-query chips, dedup, rerank) right after
+  // the Query Expansion base step
+  if (expansionDetails.length === 0) return baseSteps;
+
+  const expansionIdx = baseSteps.findIndex((s) => s.agent === "Query Expansion");
+  if (expansionIdx === -1) return baseSteps;
+
+  const detailSteps: TraceStep[] = expansionDetails.map((log, i) => ({
+    id: `expansion-detail-${i}`,
+    agent: "Query Expansion",
+    action: log.step,
+    status: "completed" as AgentStatus,
+    icon: "expansion" as TraceStep["icon"],
+  }));
+
+  return [
+    ...baseSteps.slice(0, expansionIdx + 1),
+    ...detailSteps,
+    ...baseSteps.slice(expansionIdx + 1),
+  ];
 };
 
 /**
@@ -163,13 +204,16 @@ const Index = () => {
   const [chartLoading, setChartLoading] = useState(false);
   const [contradictions, setContradictions] = useState("");
   const [error, setError] = useState("");
+  const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
+  // Tracks the last submitted query for the PDF export
+  const [currentQuery, setCurrentQuery] = useState("");
 
   // Simulate step-by-step activation while the backend is working
   useEffect(() => {
     if (!isLoading) return;
 
-    // Approx cumulative time each agent *starts* (ms)
-    const delays = [300, 1500, 8000, 15000, 20000];
+    // Approx cumulative time each agent *starts* (ms) — now 7 steps
+    const delays = [300, 1500, 4000, 8000, 14000, 18000, 23000];
     const timers: ReturnType<typeof setTimeout>[] = [];
 
     delays.forEach((delay, idx) => {
@@ -199,6 +243,8 @@ const Index = () => {
     setError("");
     setChartLoading(true);
     setContradictions("");
+    setRoadmap(null);
+    setCurrentQuery(query);   // capture for PDF export
     setTraceSteps(initialTraceSteps.map((s) => ({ ...s, status: "pending" as AgentStatus })));
 
     try {
@@ -234,6 +280,11 @@ const Index = () => {
       setReport(data.synthesis_report || "No synthesis report generated");
       setAnalysisData(data.analysis_data || null);
 
+      // Set roadmap from roadmap agent
+      if (data.roadmap && typeof data.roadmap === "object") {
+        setRoadmap(data.roadmap as Roadmap);
+      }
+
       // Show contradiction alert if detected
       if (data.contradictions_detected) {
         setShowAlert(true);
@@ -254,14 +305,34 @@ const Index = () => {
     }
   }, []);
 
+  // Triggers a new full-pipeline search from a roadmap chip click.
+  // Defined after handleResearchSubmit so the reference is valid.
+  const handleRoadmapQueryClick = useCallback((query: string) => {
+    if (!isLoading) {
+      handleResearchSubmit(query);
+    }
+  }, [isLoading, handleResearchSubmit]);
+
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-3 border-b border-border/50 shrink-0">
         <Logo />
         <div className="flex items-center gap-3">
+          {/* Export PDF — visible as soon as a result is ready */}
+          <ExportButton
+            query={currentQuery}
+            report={report}
+            citations={citations}
+            analysisData={analysisData}
+            roadmap={roadmap}
+            disabled={!hasResult || isLoading}
+          />
+
+          <div className="h-4 w-px bg-border/60" />
+
           <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-          <span className="text-xs font-mono text-muted-foreground">5 agents online</span>
+          <span className="text-xs font-mono text-muted-foreground">7 agents online</span>
           <ThemeToggle />
         </div>
       </header>
@@ -297,6 +368,13 @@ const Index = () => {
             )}
             <SynthesisReport content={report} isLoading={isLoading} analysisData={analysisData} />
             <Citations citations={citations} />
+
+            {/* Adaptive Research Roadmap */}
+            <RoadmapPanel
+              roadmap={roadmap}
+              onQueryClick={handleRoadmapQueryClick}
+              isLoading={isLoading && !roadmap}
+            />
           </div>
         </section>
 

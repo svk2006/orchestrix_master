@@ -248,3 +248,61 @@
     animation: spin-slow 3s linear infinite;
   }
 }
+
+/* ============================================================
+   PRINT / PDF EXPORT STYLES
+   Applied when html2pdf renders the hidden export container.
+   ============================================================ */
+
+@media print {
+  /* Force colour rendering in all browsers */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Page setup */
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  /* Prevent text/elements from being chopped across pages */
+  p, li, blockquote, div, h1, h2, h3, h4, h5, h6 {
+    page-break-inside: avoid;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Cards stay together */
+  .glass-card,
+  .pdf-section,
+  .no-break {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Explicit page-break helpers */
+  .pdf-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* Remove backdrop blur — unsupported in print */
+  .glass-card,
+  .glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Remove animations */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
