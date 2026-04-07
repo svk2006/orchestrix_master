@@ -1,0 +1,35 @@
+# Orchestrix Backend Requirements
+# Python 3.10+
+# For local Mistral LLM setup, see MISTRAL_SETUP.md
+
+# FastAPI & Web
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+python-multipart==0.0.6
+
+# LLM & Language Models
+langchain==0.1.2
+langchain-community==0.0.10
+langchain-core==0.1.23
+langchain-groq==0.1.0
+langgraph==0.0.23
+
+# HTTP & API Calls
+requests==2.31.0
+httpx==0.25.0
+
+# Data Processing
+python-dotenv==1.0.0
+
+# Optional: For better async support
+aiofiles==23.2.1
+
+# Optional: For improved performance
+# Note: orjson requires Rust. If you need it, install pre-built wheel:
+# pip install orjson --only-binary=:all:
+# Or use: pip install simdjson (alternative JSON parser)
+
+# Optional: For debugging
+ipython==8.17.2
+

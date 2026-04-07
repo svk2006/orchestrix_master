@@ -1,0 +1,153 @@
+.execution-trace-log {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.trace-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.trace-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.trace-empty-text {
+  font-size: 13px;
+  margin: 0;
+}
+
+.trace-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.trace-timeline::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 24px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #3b82f6, transparent);
+}
+
+.trace-item {
+  display: flex;
+  gap: 16px;
+  position: relative;
+  padding: 0 0 8px 0;
+}
+
+.trace-item:last-child .trace-dot::after {
+  display: none;
+}
+
+.trace-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 3px #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.trace-dot:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px #f8fafc, 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.trace-dot-loading {
+  background: linear-gradient(135deg, #60a5fa, #3b82f6);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.spinner-small {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin-small 0.8s linear infinite;
+}
+
+@keyframes spin-small {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.trace-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.trace-step {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.trace-time {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 0;
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.trace-item-loading {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

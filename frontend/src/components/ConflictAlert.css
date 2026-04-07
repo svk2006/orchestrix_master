@@ -1,0 +1,44 @@
+.conflict-alert {
+  background: linear-gradient(135deg, #ff4757 0%, #ee5a6f 100%);
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 4px 12px rgba(255, 71, 87, 0.2);
+  animation: slideDown 0.3s ease-out;
+}
+
+.conflict-alert-icon {
+  font-size: 28px;
+  font-weight: bold;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.conflict-alert-text {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  flex: 1;
+}
+
+.conflict-alert-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

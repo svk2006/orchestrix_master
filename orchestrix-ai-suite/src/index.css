@@ -1,0 +1,250 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 220 20% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 12%;
+
+    --primary: 185 72% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 18% 93%;
+    --secondary-foreground: 220 15% 30%;
+
+    --muted: 210 14% 95%;
+    --muted-foreground: 215 15% 45%;
+
+    --accent: 172 55% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 18% 88%;
+    --input: 214 18% 88%;
+    --ring: 185 72% 40%;
+
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --cyan: 185 72% 40%;
+    --cyan-glow: 185 80% 52%;
+    --teal: 172 55% 38%;
+    --teal-glow: 172 65% 48%;
+    --blue-soft: 215 55% 50%;
+    --amber-alert: 38 92% 50%;
+    --red-alert: 0 72% 50%;
+
+    --glass-bg: 0 0% 100% / 0.7;
+    --glass-border: 214 18% 85% / 0.6;
+    --glass-blur: 16px;
+
+    --gradient-primary: linear-gradient(135deg, hsl(185 72% 40%), hsl(172 55% 38%));
+    --gradient-glow: linear-gradient(135deg, hsl(185 80% 52% / 0.1), hsl(172 65% 48% / 0.08));
+    --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 20% 97%));
+
+    --shadow-glow-cyan: 0 0 20px hsl(185 72% 40% / 0.12);
+    --shadow-glow-teal: 0 0 20px hsl(172 55% 38% / 0.12);
+    --shadow-elevated: 0 4px 24px hsl(220 25% 10% / 0.06), 0 1px 3px hsl(220 25% 10% / 0.04);
+
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+    --sidebar-background: 210 18% 96%;
+    --sidebar-foreground: 220 15% 30%;
+    --sidebar-primary: 185 72% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 18% 93%;
+    --sidebar-accent-foreground: 220 15% 30%;
+    --sidebar-border: 214 18% 88%;
+    --sidebar-ring: 185 72% 40%;
+  }
+
+  .dark {
+    --background: 220 25% 6%;
+    --foreground: 210 20% 92%;
+
+    --card: 220 20% 10%;
+    --card-foreground: 210 20% 92%;
+
+    --popover: 220 20% 10%;
+    --popover-foreground: 210 20% 92%;
+
+    --primary: 185 72% 48%;
+    --primary-foreground: 220 25% 6%;
+
+    --secondary: 220 18% 16%;
+    --secondary-foreground: 210 20% 85%;
+
+    --muted: 220 15% 14%;
+    --muted-foreground: 215 15% 55%;
+
+    --accent: 172 60% 42%;
+    --accent-foreground: 220 25% 6%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 210 20% 98%;
+
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 185 72% 48%;
+
+    /* Custom tokens */
+    --cyan: 185 72% 48%;
+    --cyan-glow: 185 80% 60%;
+    --teal: 172 60% 42%;
+    --teal-glow: 172 70% 55%;
+    --blue-soft: 215 60% 55%;
+    --amber-alert: 38 92% 55%;
+    --red-alert: 0 72% 55%;
+
+    --glass-bg: 220 20% 12% / 0.6;
+    --glass-border: 220 15% 25% / 0.4;
+    --glass-blur: 16px;
+
+    --gradient-primary: linear-gradient(135deg, hsl(185 72% 48%), hsl(172 60% 42%));
+    --gradient-glow: linear-gradient(135deg, hsl(185 80% 60% / 0.15), hsl(172 70% 55% / 0.1));
+    --gradient-surface: linear-gradient(180deg, hsl(220 20% 12%), hsl(220 25% 8%));
+
+    --shadow-glow-cyan: 0 0 20px hsl(185 72% 48% / 0.2);
+    --shadow-glow-teal: 0 0 20px hsl(172 60% 42% / 0.2);
+    --shadow-elevated: 0 8px 32px hsl(220 25% 2% / 0.5);
+
+    --sidebar-background: 220 20% 8%;
+    --sidebar-foreground: 210 20% 85%;
+    --sidebar-primary: 185 72% 48%;
+    --sidebar-primary-foreground: 220 25% 6%;
+    --sidebar-accent: 220 18% 14%;
+    --sidebar-accent-foreground: 210 20% 85%;
+    --sidebar-border: 220 15% 18%;
+    --sidebar-ring: 185 72% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer components {
+  .glass {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--glass-border));
+  }
+
+  .glass-card {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--glass-border));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .glow-cyan {
+    box-shadow: var(--shadow-glow-cyan);
+  }
+
+  .glow-teal {
+    box-shadow: var(--shadow-glow-teal);
+  }
+
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-border {
+    position: relative;
+  }
+
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-primary);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes trace-enter {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes float-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes typing-dot {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes progress-stripe {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 0; }
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .animate-trace-enter {
+    animation: trace-enter 0.4s ease-out forwards;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, hsl(var(--cyan) / 0.1), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+
+  .animate-float-up {
+    animation: float-up 0.5s ease-out forwards;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 3s linear infinite;
+  }
+}
